@@ -108,7 +108,8 @@ function renderAccuracy(){
  $('pending').textContent=pending?'Đang chờ kết quả của '+pending+' dự đoán.':'Không có dự đoán chờ kết quả.';
 }
 function clearPredictions(){if(confirm('Xóa toàn bộ dữ liệu kiểm chứng đã lưu trên thiết bị này?')){localStorage.removeItem(STORE_KEY);renderAccuracy()}}
-\nasync function verifyCommit(){
+
+async function verifyCommit(){
  const hash=$('commit').value.trim().toLowerCase(),seed=$('server').value;
  if(!/^[0-9a-f]{64}$/.test(hash)){$('verifyResult').innerHTML='<span class="bad">Hash cần có đúng 64 ký tự hex (SHA-256).</span>';return}
  if(!seed){$('verifyResult').textContent='Chưa nhập Server Seed gốc. Hash trước ván không thể giải ngược để tìm seed.';return}
@@ -119,4 +120,5 @@ function clearPredictions(){if(confirm('Xóa toàn bộ dữ liệu kiểm chứ
  if(actual===hash)$('verifyResult').innerHTML='<span class="good">KHỚP SHA-256.</span> Server Seed gốc khớp với hash cam kết đã nhập. Điều này chỉ xác nhận cam kết seed, chưa chứng minh kết quả xúc xắc được tạo công bằng.';
  else $('verifyResult').innerHTML='<span class="bad">KHÔNG KHỚP.</span> SHA-256(Server Seed) khác hash đã nhập. Kiểm tra lại seed, hash và cách mã hóa.';
 }
-renderAccuracy();\n</script></body></html>
+renderAccuracy();
+</script></body></html>
