@@ -1,152 +1,313 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DICE LAB – Phân tích Tài Xỉu</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DICE LAB</title>
 <style>
-:root{color-scheme:dark;--bg:#080d18;--panel:#111a2b;--line:#263650;--muted:#9fb0c9;--white:#f4f7ff;--cyan:#55d9ff;--green:#36df9a;--red:#ff647c;--gold:#ffd166}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172744 0,#080d18 55%);color:var(--white);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-main{max-width:980px;margin:auto;padding:22px 15px 50px}.head{text-align:center;padding:15px 0 22px}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:2px;font-size:12px}.head h1{font-size:clamp(27px,6vw,42px);margin:8px 0}.head p{color:var(--muted);margin:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel{background:linear-gradient(145deg,#152138,#0e1727);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 30px #0003}.wide{grid-column:1/-1}h2{font-size:17px;margin:0 0 13px}.sub{color:var(--muted);font-size:13px;margin:-6px 0 13px}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:16px;border:1px solid var(--line);border-radius:14px;background:#0a1220;text-align:center}.stat b{display:block;font-size:32px}.stat small{color:var(--muted)}
-.x{color:var(--cyan)}.t{color:var(--gold)}.signal{display:flex;align-items:center;justify-content:center;gap:12px;min-height:112px;border-radius:16px;background:#09111f;border:1px solid var(--line);font-size:24px;font-weight:900}.lamp{width:17px;height:17px;border-radius:50%;background:#536174;box-shadow:0 0 0 5px #53617422}.lamp.onx{background:var(--cyan);box-shadow:0 0 18px var(--cyan)}.lamp.ont{background:var(--gold);box-shadow:0 0 18px var(--gold)}
-label{display:block;font-size:13px;color:#c8d4e7;margin:10px 0 6px}input,textarea,select{width:100%;background:#080f1d;border:1px solid #31425e;border-radius:10px;padding:12px;color:var(--white);font:inherit;outline:none}textarea{min-height:88px;resize:vertical}input:focus,textarea:focus{border-color:var(--cyan)}
-button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(90deg,#16a8d5,#4775ff);color:white;font-weight:800;font-size:14px;cursor:pointer;margin-top:12px}button.secondary{background:#263650}button.danger{background:#713344}
-.row{display:flex;gap:9px;flex-wrap:wrap}.row button{flex:1}.meter{height:12px;background:#26344a;border-radius:99px;overflow:hidden;display:flex;margin:10px 0}.meter span{height:100%;display:block}.meter .mx{background:var(--cyan)}.meter .mt{background:var(--gold)}
-.note{border-left:3px solid var(--gold);padding:10px 12px;background:#30281755;color:#f6dfaa;border-radius:6px;font-size:13px}.good{color:var(--green)}.bad{color:var(--red)}.muted{color:var(--muted)}.result{padding:12px;border-radius:11px;background:#091321;border:1px solid var(--line);margin-top:10px;overflow-wrap:anywhere}
-.history{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{padding:5px 9px;border-radius:8px;font-weight:800;font-size:12px}.chip.X{background:#12394a;color:var(--cyan)}.chip.T{background:#45351a;color:var(--gold)}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:15px}.head{padding-top:8px}}
+*{box-sizing:border-box}
+body{
+  margin:0;background:#080d18;color:#eaf1ff;
+  font-family:Arial,sans-serif;padding:20px;
+}
+.container{max-width:480px;margin:25px auto}
+h1{text-align:center;letter-spacing:4px;color:#35d9ff}
+.sub{text-align:center;color:#71839e;font-size:12px;margin-bottom:28px}
+.panel{
+  background:#111a2b;border:1px solid #24334c;
+  border-radius:16px;padding:18px;margin-bottom:16px;
+}
+label{display:block;color:#8fa6c8;font-size:12px;margin-bottom:10px}
+textarea{
+  width:100%;height:110px;resize:vertical;
+  background:#080f1d;color:#eaf1ff;
+  border:1px solid #30425e;border-radius:10px;
+  padding:13px;font-size:14px;outline:none;
+}
+button{
+  border:0;border-radius:10px;padding:13px;
+  font-weight:bold;cursor:pointer;font-size:13px;
+}
+.actions{display:flex;gap:9px;margin-top:12px}
+.actions button{flex:1}
+.paste{background:#243a59;color:#d9eaff}
+.analyze{background:#00c8ed;color:#06121b}
+.result{text-align:center;padding:22px 10px}
+.lamp{
+  width:13px;height:13px;border-radius:50%;
+  background:#596579;margin:0 auto 16px;
+}
+.lamp.onx{background:#24d8ff;box-shadow:0 0 9px #24d8ff,0 0 22px #24d8ff;animation:blink 1s infinite}
+.lamp.ont{background:#ffb52e;box-shadow:0 0 9px #ffb52e,0 0 22px #ffb52e;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.result-name{font-size:27px;font-weight:bold;margin:5px}
+.xcolor{color:#24d8ff}
+.tcolor{color:#ffb52e}
+.percent{font-size:18px;font-weight:bold;margin-top:12px}
+.bar{
+  display:flex;height:9px;border-radius:20px;
+  overflow:hidden;background:#26354d;margin-top:18px;
+}
+.xbar{background:#24d8ff;width:50%}
+.tbar{background:#ffb52e;width:50%}
+.muted{color:#71839e;font-size:12px;text-align:center}
+.check-title{font-size:14px;font-weight:bold;margin-bottom:14px}
+.prediction{
+  background:#0a1322;border:1px solid #263650;
+  padding:13px;border-radius:10px;margin-bottom:12px;
+  color:#9db1ce;font-size:13px;
+}
+.outcomes{display:flex;gap:10px}
+.outcomes button{flex:1}
+.btn-x{background:#123b50;color:#37d9ff}
+.btn-t{background:#4b3515;color:#ffc45a}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stat{
+  flex:1;background:#0a1322;border-radius:10px;
+  padding:12px;text-align:center;
+}
+.stat strong{display:block;font-size:20px;margin-bottom:5px}
+.stat span{font-size:11px;color:#8195b3}
+.clear{
+  width:100%;margin-top:12px;background:#263044;color:#aebbd0;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>DICE LAB</h1>
+  <div class="sub">STRING ANALYZER</div>
 
-body{background:#080d18}
-.minimal{max-width:560px;margin:0 auto;padding:18px 14px 35px}
-.entry{margin:8px 0 16px}
-#quickString{min-height:130px;font-size:15px}
-.row{display:flex;gap:9px}
-.row button{flex:1}
-.signal{min-height:105px;margin:14px 0;background:#09111f;border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:24px;font-weight:900}
-.lamp{width:19px;height:19px;flex:0 0 19px;border-radius:50%;background:#596579}
-.lamp.onx{background:var(--cyan);box-shadow:0 0 9px var(--cyan),0 0 22px var(--cyan);animation:blink 0.8s infinite}
-.lamp.ont{background:var(--gold);box-shadow:0 0 9px var(--gold),0 0 22px var(--gold);animation:blink 0.8s infinite}
-@keyframes blink{50%{opacity:.25;filter:brightness(.6)}}
-.check{margin-top:18px}
-.check>.row{margin-top:4px}
-button{min-height:46px}
-.result{line-height:1.65}
-@media(max-width:420px){.signal{font-size:20px}.minimal{padding:12px}}
-</style></head><body><main class="minimal">
-  <div class="entry">
-    <textarea id="quickString" placeholder="Dán chuỗi game vào đây..." aria-label="Chuỗi game"></textarea>
-    <div class="row">
-      <button class="secondary" onclick="pasteString()">DÁN CHUỖI</button>
-      <button onclick="inspectString()">PHÂN TÍCH</button>
+  <div class="panel">
+    <label>NHẬP CHUỖI PHÂN TÍCH</label>
+    <textarea id="quickString" placeholder="Dán chuỗi vào đây..."></textarea>
+    <div class="actions">
+      <button class="paste" onclick="pasteString()">DÁN CHUỖI</button>
+      <button class="analyze" onclick="inspectString()">PHÂN TÍCH</button>
     </div>
   </div>
-  <div class="signal" aria-live="polite">
-    <span id="lamp" class="lamp"></span>
-    <span id="signalText">CHỜ CHUỖI</span>
-  </div>
-  <div id="quickResult" class="result muted">Kết quả phân tích sẽ hiện ở đây.</div>
-  <div class="check">
-    <button onclick="savePrediction()">LƯU DỰ ĐOÁN</button>
-    <div class="row">
-      <button class="secondary" onclick="recordOutcome('X')">CHECK: XỈU</button>
-      <button class="secondary" onclick="recordOutcome('T')">CHECK: TÀI</button>
+
+  <div class="panel result">
+    <div class="lamp" id="lamp"></div>
+    <div class="result-name" id="quickResult">---</div>
+    <div class="percent" id="percentResult">Tài 50% · Xỉu 50%</div>
+    <div class="bar">
+      <div class="xbar" id="xbar"></div>
+      <div class="tbar" id="tbar"></div>
     </div>
-    <div id="accuracy" class="result muted">Chưa có dữ liệu kiểm chứng.</div>
-    <div id="pending" class="muted"></div>
   </div>
-</main>
+
+  <div class="panel">
+    <div class="check-title">CHECK KẾT QUẢ</div>
+    <div class="prediction" id="pending">Chưa có dự đoán được lưu</div>
+    <div class="outcomes">
+      <button class="btn-x" onclick="recordOutcome('X')">XỈU</button>
+      <button class="btn-t" onclick="recordOutcome('T')">TÀI</button>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <strong id="accuracy">0%</strong>
+        <span>ĐỘ CHÍNH XÁC</span>
+      </div>
+      <div class="stat">
+        <strong id="total">0</strong>
+        <span>ĐÃ KIỂM TRA</span>
+      </div>
+    </div>
+    <button class="clear" onclick="clearHistory()">XÓA LỊCH SỬ</button>
+  </div>
+  <div class="muted">DICE LAB</div>
+</div>
+
 <script>
-const $=id=>document.getElementById(id);
-function classify(n){return n<=10?'X':'T'}
-function analyze(){
- const raw=$('history').value.trim();
- if(!raw){$('histResult').textContent='Chưa có dữ liệu lịch sử.';$('chips').innerHTML='';return}
- const vals=raw.split(/[,\s;|]+/).filter(Boolean).map(Number);
- const bad=vals.filter(n=>!Number.isInteger(n)||n<3||n>18);
- if(bad.length){$('histResult').innerHTML='<span class="bad">Dữ liệu không hợp lệ:</span> '+bad.join(', ')+' · Mỗi tổng phải là số nguyên từ 3 đến 18.';return}
- const x=vals.filter(n=>n<=10).length,t=vals.length-x,px=x/vals.length*100,pt=t/vals.length*100;
- const diff=Math.abs(px-50),se=Math.sqrt(0.25/vals.length)*100,lo=Math.max(0,50-1.96*se),hi=Math.min(100,50+1.96*se);
- $('histResult').innerHTML=`Tổng số ván: <b>${vals.length}</b><br><span class="x">Xỉu: ${x} ván (${px.toFixed(2)}%)</span> · <span class="t">Tài: ${t} ván (${pt.toFixed(2)}%)</span><div class="meter"><span class="mx" style="width:${px}%"></span><span class="mt" style="width:${pt}%"></span></div>Khoảng tham chiếu 95% quanh mốc 50% (xấp xỉ): <b>${lo.toFixed(1)}%–${hi.toFixed(1)}%</b> cho tỷ lệ Xỉu.<br><span class="muted">Chênh lệch quan sát so với 50%: ${diff.toFixed(2)} điểm %. Đây chỉ là thống kê mẫu, không phải xác suất ván kế tiếp.</span>`;
- $('chips').innerHTML=vals.map((n,i)=>`<span class="chip ${classify(n)}">#${i+1} ${n} · ${classify(n)}</span>`).join('');
- $('lamp').className='lamp';$('signalText').textContent='KHÔNG PHÁT TÍN HIỆU';$('signalDesc').textContent='Lịch sử không đủ cơ sở để kết luận ván tiếp theo là Tài hay Xỉu.';
+const STORE_KEY = 'dicelab_verified_predictions_v3';
+let currentPrediction = null;
+let lastAnalysis = null;
+
+function getHistory(){
+  try{
+    return JSON.parse(localStorage.getItem(STORE_KEY)) || [];
+  }catch(e){
+    return [];
+  }
 }
-function clearHistory(){$('history').value='';$('histResult').textContent='Chưa có dữ liệu lịch sử.';$('chips').innerHTML='';$('lamp').className='lamp';$('signalText').textContent='CHƯA ĐỦ DỮ LIỆU';$('signalDesc').textContent='Công cụ chưa đưa ra tín hiệu T/X cho ván kế tiếp.'}
-async function pasteString(){
- try{
-  const value=await navigator.clipboard.readText();
-  if(!value){$('quickResult').textContent='Clipboard đang trống.';return}
-  $('quickString').value=value;
-  inspectString();
- }catch(e){
-  $('quickResult').textContent='Không thể tự đọc clipboard trên trình duyệt này. Chạm giữ ô nhập rồi chọn Dán.';
-  $('quickString').focus();
- }
+
+function saveHistory(history){
+  localStorage.setItem(STORE_KEY, JSON.stringify(history));
 }
+
 function inspectString(){
- const raw=$('quickString').value.trim();
- if(!raw){$('quickResult').textContent='Dán nguyên chuỗi game vào trước đã.';return}
- // Ignore trailing symbols/emojis/spaces; inspect the last five ASCII letters or digits.
- const chars=raw.match(/[a-z0-9]/gi)||[];
- if(chars.length<5){$('quickResult').innerHTML='<span class="bad">Chuỗi có ít hơn 5 ký tự chữ/số, chưa thể soi theo quy tắc này.</span>';return}
- const tail=chars.slice(-5).join('');
- const letters=(tail.match(/[a-z]/gi)||[]).length;
- const digits=(tail.match(/[0-9]/g)||[]).length;
- // Hai cách đọc cùng 5 ký tự cuối: đếm chữ và so sánh chữ với số.
- const rule1=letters>=3?'X':letters<=1?'T':'?';
- const rule2=letters>digits?'X':digits>letters?'T':'?';
- let side='CHƯA KẾT LUẬN',cls='muted',reason='Hai cách đọc chưa tạo được tín hiệu rõ ràng.';
- if(rule1===rule2 && rule1!=='?'){
-   side=rule1==='X'?'XỈU (X)':'TÀI (T)';cls=rule1==='X'?'x':'t';
-   reason='Hai cách đọc cùng thống nhất: '+(rule1==='X'?'chữ nhiều hơn → Xỉu':'số nhiều hơn → Tài')+'.';
- } else if(rule1!=='?' && rule2!=='?' && rule1!==rule2){
-   reason='Hai cách đọc đang mâu thuẫn; không đưa tín hiệu để tránh đoán bừa.';
- }
- const html=`<div style="font-size:13px;color:#9fb0c9">5 ký tự chữ/số cuối được lấy tự động</div><div style="font-size:24px;font-weight:900;letter-spacing:3px">${tail}</div><div>Số chữ cái: <b>${letters}</b> · Số chữ số: <b>${digits}</b></div><div style="font-size:25px;font-weight:900;margin:12px 0" class="${cls}">${side}</div><b>Cách 1 – Đếm chữ:</b> ${letters>=3?'Xỉu':letters<=1?'Tài':'Chưa kết luận'}<br><b>Cách 2 – So chữ với số:</b> ${letters>digits?'Chữ nhiều hơn → Xỉu':digits>letters?'Số nhiều hơn → Tài':'Bằng nhau → Chưa kết luận'}<br><b>Đối chiếu:</b> ${reason}<br><b>Độ chính xác thực đo:</b> Chưa xác định nếu chưa có ván được kiểm chứng.<hr style="border-color:#263650"><span class="muted">Hiện chưa đọc được kết quả trực tiếp từ website game nên công cụ dùng phân tích chuỗi làm phương án dự phòng. Đây là tín hiệu theo quy tắc, không phải xác suất thắng đã được chứng minh.</span>`;
- $('quickResult').innerHTML=html;
- $('lamp').className='lamp '+(letters>=3?'onx':letters<=1?'ont':'');
- $('signalText').textContent=side;
- 
-}
-function clearQuick(){$('quickString').value='';$('quickResult').textContent='Chưa có chuỗi để phân tích.';$('lamp').className='lamp';$('signalText').textContent='CHƯA ĐỦ DỮ LIỆU';$('signalDesc').textContent='Công cụ chưa đưa ra tín hiệu T/X cho ván kế tiếp.'}
+  const raw = document.getElementById('quickString').value || '';
 
-const STORE_KEY='dicelab_verified_predictions_v2';
-function getPredictions(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||'[]')}catch(e){return []}}
-function setPredictions(a){localStorage.setItem(STORE_KEY,JSON.stringify(a));renderAccuracy()}
+  // Chỉ lấy chữ và số, sau đó lấy 10 ký tự cuối.
+  const chars = raw.match(/[a-zA-Z0-9]/g) || [];
+  const lastTen = chars.slice(-10);
+
+  if(lastTen.length === 0){
+    alert('Hãy nhập chuỗi có chữ hoặc số.');
+    return;
+  }
+
+  let letters = 0;
+  let digits = 0;
+
+  lastTen.forEach(char => {
+    if(/[a-zA-Z]/.test(char)) letters++;
+    if(/[0-9]/.test(char)) digits++;
+  });
+
+  const total = letters + digits;
+
+  // Tỷ lệ dựa trên số chữ và số trong 10 ký tự cuối.
+  const xPct = Math.round((letters / total) * 100);
+  const tPct = 100 - xPct;
+
+  let prediction = null;
+
+  if(letters > digits) prediction = 'X';
+  if(digits > letters) prediction = 'T';
+
+  lastAnalysis = {
+    letters,
+    digits,
+    total,
+    xPct,
+    tPct,
+    prediction,
+    chars: lastTen.join('')
+  };
+
+  currentPrediction = prediction;
+
+  const result = document.getElementById('quickResult');
+  const lamp = document.getElementById('lamp');
+
+  lamp.className = 'lamp';
+
+  if(prediction === 'X'){
+    result.textContent = 'XỈU';
+    result.className = 'result-name xcolor';
+    lamp.classList.add('onx');
+  }else if(prediction === 'T'){
+    result.textContent = 'TÀI';
+    result.className = 'result-name tcolor';
+    lamp.classList.add('ont');
+  }else{
+    result.textContent = 'HÒA';
+    result.className = 'result-name';
+  }
+
+  document.getElementById('percentResult').textContent =
+    `Tài ${tPct}% · Xỉu ${xPct}%`;
+
+  document.getElementById('xbar').style.width = xPct + '%';
+  document.getElementById('tbar').style.width = tPct + '%';
+
+  renderAccuracy();
+}
+
+async function pasteString(){
+  const input = document.getElementById('quickString');
+
+  try{
+    const text = await navigator.clipboard.readText();
+    if(text){
+      input.value = text;
+      inspectString();
+    }else{
+      alert('Clipboard đang trống.');
+    }
+  }catch(e){
+    input.focus();
+    alert('Không thể tự đọc clipboard. Hãy nhấn giữ ô nhập và chọn Dán.');
+  }
+}
+
 function savePrediction(){
- const raw=$('quickString').value.trim(), chars=raw.match(/[a-z0-9]/gi)||[];
- if(chars.length<5){alert('Dán chuỗi hợp lệ và phân tích trước.');return}
- const tail=chars.slice(-5).join(''),letters=(tail.match(/[a-z]/gi)||[]).length;
- const digits=(tail.match(/[0-9]/g)||[]).length;const r1=letters>=3?'X':letters<=1?'T':null;const r2=letters>digits?'X':digits>letters?'T':null;const side=(r1&&r2&&r1===r2)?r1:null;
- if(!side){alert('Quy tắc hiện chưa kết luận khi có đúng 2 chữ cái. Không lưu dự đoán.');return}
- const a=getPredictions();a.push({tail,side,outcome:null,created:new Date().toISOString()});setPredictions(a);
- $('pending').textContent='Đã lưu tín hiệu '+(side==='X'?'XỈU':'TÀI')+' từ '+tail+'. Sau ván hãy chọn kết quả thật.';
-}
-function recordOutcome(outcome){
- const a=getPredictions(),i=a.findIndex(p=>p.outcome===null);
- if(i<0){alert('Không có dự đoán đang chờ. Hãy lưu dự đoán trước khi ván có kết quả.');return}
- a[i].outcome=outcome;a[i].checkedAt=new Date().toISOString();setPredictions(a);
- $('pending').textContent='Đã ghi kết quả thật: '+(outcome==='X'?'XỈU':'TÀI')+'.';
-}
-function renderAccuracy(){
- const a=getPredictions(),done=a.filter(p=>p.outcome),correct=done.filter(p=>p.side===p.outcome).length,pending=a.filter(p=>p.outcome===null).length;
- if(!done.length){$('accuracy').innerHTML='Chưa có ván nào được kiểm chứng. <b>Phần trăm đáng tin: chưa xác định</b>.'}
- else {const pct=correct/done.length*100;$('accuracy').innerHTML=`<b>Tỷ lệ đúng thực đo: ${pct.toFixed(1)}%</b> (${correct}/${done.length} dự đoán).<br>Đúng: ${correct} · Sai: ${done.length-correct} · Chưa có kết quả: ${pending}<br><span class="muted">${done.length<30?'Mẫu còn ít; % có thể dao động mạnh, chưa đủ để kết luận khả năng dự đoán ổn định.':'Đây là tỷ lệ trong dữ liệu đã ghi nhận, không bảo đảm tỷ lệ tương lai.'}</span>`}
- $('pending').textContent=pending?'Đang chờ kết quả của '+pending+' dự đoán.':'Không có dự đoán chờ kết quả.';
-}
-function clearPredictions(){if(confirm('Xóa toàn bộ dữ liệu kiểm chứng đã lưu trên thiết bị này?')){localStorage.removeItem(STORE_KEY);renderAccuracy()}}
+  if(!lastAnalysis || !lastAnalysis.prediction){
+    alert('Chưa có dự đoán hợp lệ để lưu.');
+    return;
+  }
 
-async function verifyCommit(){
- const hash=$('commit').value.trim().toLowerCase(),seed=$('server').value;
- if(!/^[0-9a-f]{64}$/.test(hash)){$('verifyResult').innerHTML='<span class="bad">Hash cần có đúng 64 ký tự hex (SHA-256).</span>';return}
- if(!seed){$('verifyResult').textContent='Chưa nhập Server Seed gốc. Hash trước ván không thể giải ngược để tìm seed.';return}
- if(!crypto.subtle){$('verifyResult').textContent='Trình duyệt không hỗ trợ Web Crypto trong ngữ cảnh hiện tại.';return}
- const bytes=new TextEncoder().encode(seed);
- const digest=await crypto.subtle.digest('SHA-256',bytes);
- const actual=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
- if(actual===hash)$('verifyResult').innerHTML='<span class="good">KHỚP SHA-256.</span> Server Seed gốc khớp với hash cam kết đã nhập. Điều này chỉ xác nhận cam kết seed, chưa chứng minh kết quả xúc xắc được tạo công bằng.';
- else $('verifyResult').innerHTML='<span class="bad">KHÔNG KHỚP.</span> SHA-256(Server Seed) khác hash đã nhập. Kiểm tra lại seed, hash và cách mã hóa.';
+  const history = getHistory();
+
+  history.push({
+    prediction: lastAnalysis.prediction,
+    actual: null,
+    chars: lastAnalysis.chars,
+    time: Date.now()
+  });
+
+  saveHistory(history);
+  renderAccuracy();
 }
+
+function recordOutcome(outcome){
+  const history = getHistory();
+
+  // Ghi kết quả thực tế cho dự đoán đang chờ.
+  const pendingIndex = history.findIndex(item => item.actual === null);
+
+  if(pendingIndex === -1){
+    alert('Chưa có dự đoán chờ kiểm tra.');
+    return;
+  }
+
+  history[pendingIndex].actual = outcome;
+  saveHistory(history);
+  renderAccuracy();
+}
+
+function renderAccuracy(){
+  const history = getHistory();
+  const completed = history.filter(item => item.actual !== null);
+  const pending = history.find(item => item.actual === null);
+
+  const correct = completed.filter(
+    item => item.prediction === item.actual
+  ).length;
+
+  const accuracy = completed.length
+    ? Math.round(correct / completed.length * 100)
+    : 0;
+
+  document.getElementById('accuracy').textContent = accuracy + '%';
+  document.getElementById('total').textContent = completed.length;
+
+  const pendingBox = document.getElementById('pending');
+
+  if(pending){
+    pendingBox.textContent =
+      'Dự đoán đang chờ: ' +
+      (pending.prediction === 'X' ? 'XỈU' : 'TÀI');
+  }else{
+    pendingBox.textContent = 'Chưa có dự đoán được lưu';
+  }
+}
+
+function clearHistory(){
+  if(!confirm('Mày có chắc muốn xóa toàn bộ lịch sử?')) return;
+  localStorage.removeItem(STORE_KEY);
+  renderAccuracy();
+}
+
+document.getElementById('quickString').addEventListener('keydown', function(e){
+  if(e.ctrlKey && e.key === 'Enter'){
+    inspectString();
+  }
+});
+
+// Tự lưu dự đoán sau khi phân tích.
+const originalInspect = inspectString;
+inspectString = function(){
+  originalInspect();
+  if(lastAnalysis && lastAnalysis.prediction){
+    savePrediction();
+  }
+};
+
 renderAccuracy();
-</script></body></html>
+</script>
+</body>
+</html>
