@@ -17,37 +17,46 @@ button{border:0;border-radius:11px;padding:12px 16px;background:linear-gradient(
 .history{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chip{padding:5px 9px;border-radius:8px;font-weight:800;font-size:12px}.chip.X{background:#12394a;color:var(--cyan)}.chip.T{background:#45351a;color:var(--gold)}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
 @media(max-width:650px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.panel{padding:15px}.head{padding-top:8px}}
-</style></head><body><main>
-<header class="head"><div class="eyebrow">DICE LAB · FAIRNESS & STATISTICS</div><h1>Phân tích Tài / Xỉu</h1><p>Thống kê minh bạch · Xác suất thật · Không bịa dự đoán</p></header>
-<section class="grid">
-<div class="panel"><h2>Xác suất toán học</h2><p class="sub">3 xúc xắc công bằng · 216 tổ hợp đồng khả năng</p><div class="stats"><div class="stat"><b class="x">50%</b><small>XỈU · tổng 3–10</small></div><div class="stat"><b class="t">50%</b><small>TÀI · tổng 11–18</small></div></div><div class="note" style="margin-top:12px">Theo luật mày đưa: tổng 10 là Xỉu, tổng 11 là Tài. Đây là xác suất lý thuyết, không phải dự báo kết quả tiếp theo.</div></div>
-<div class="panel"><h2>Đèn trạng thái</h2><div class="signal"><span id="lamp" class="lamp"></span><span id="signalText">CHƯA ĐỦ DỮ LIỆU</span></div><p id="signalDesc" class="muted" style="text-align:center;font-size:13px">Công cụ chưa đưa ra tín hiệu T/X cho ván kế tiếp.</p></div>
-<div class="panel wide"><h2>Phân tích lịch sử</h2><p class="sub">Nhập tổng từng ván, cách nhau bằng dấu phẩy hoặc xuống dòng. Ví dụ: 8, 11, 10, 14, 9</p><label for="history">Tổng điểm các ván đã có (3 đến 18)</label><textarea id="history" placeholder="8, 11, 10, 14, 9"></textarea><div class="row"><button onclick="analyze()">Phân tích dữ liệu</button><button class="secondary" onclick="clearHistory()">Xóa dữ liệu</button></div><div id="histResult" class="result muted">Chưa có dữ liệu lịch sử.</div><div id="chips" class="history"></div></div>
-<div class="panel wide"><h2>Soi toàn bộ chuỗi</h2>
-<p class="sub">Sao chép nguyên chuỗi từ game rồi dán một lần vào ô bên dưới. Công cụ tự tìm 5 ký tự cuối có chữ/số và đếm chữ cái A–Z.</p>
-<label for="quickString">Chuỗi game (dán nguyên văn)</label>
-<textarea id="quickString" style="min-height:150px" placeholder="Dán toàn bộ chuỗi hash / chuỗi kết quả ở đây..."></textarea>
-<div class="row"><button onclick="inspectString()">PHÂN TÍCH CHUỖI</button><button class="secondary" onclick="clearQuick()">Xóa chuỗi</button></div>
-<div id="quickResult" class="result muted">Chưa có dữ liệu. Dán nguyên chuỗi để bắt đầu.</div>
-<div class="result"><b>Kiểm chứng phần trăm bằng kết quả thật</b>
-<p class="muted" style="font-size:13px">Lưu tín hiệu trước khi ván mở kết quả. Sau đó chọn kết quả thực tế. Tỷ lệ bên dưới chỉ tính từ các dự đoán đã lưu trước, không tự bịa phần trăm.</p>
-<div class="row"><button onclick="savePrediction()">LƯU DỰ ĐOÁN TRƯỚC VÁN</button><button class="secondary" onclick="recordOutcome('X')">KẾT QUẢ THẬT: XỈU</button><button class="secondary" onclick="recordOutcome('T')">KẾT QUẢ THẬT: TÀI</button></div>
-<div id="accuracy" class="result muted">Chưa có dự đoán được kiểm chứng.</div>
-<div id="pending" class="muted" style="font-size:13px;margin-top:8px"></div>
-<button class="danger" onclick="clearPredictions()">Xóa dữ liệu kiểm chứng trên thiết bị này</button>
-</div>
-<p class="muted" style="font-size:12px">Quy tắc mày cung cấp: 3 chữ cái trở lên trong 5 ký tự cuối → Xỉu; 0–1 chữ cái → Tài; đúng 2 chữ cái → chưa kết luận. Phần trăm độ khớp quy tắc không phải xác suất thắng hay xác suất kết quả thật.</p>
-</div>
-<div class="panel wide"><h2>Kiểm tra dữ liệu Fairness</h2><p class="sub">Dùng để chuẩn bị đối chiếu cam kết hash và seed. Cần đúng thuật toán, cách ghép chuỗi và nonce của nhà phát hành.</p>
-<label>Hash Server Seed công bố trước ván</label><input id="commit" placeholder="Hash SHA-256 (thường 64 ký tự hex)">
-<label>Client Seed</label><input id="client" placeholder="Client seed">
-<label>Nonce / số thứ tự ván</label><input id="nonce" placeholder="Ví dụ: 2753010">
-<label>Server Seed gốc (chỉ có sau khi công bố)</label><input id="server" placeholder="Nhập seed gốc để đối chiếu sau ván">
-<label>Thuật toán chính xác của trò chơi (nếu có)</label><textarea id="algo" placeholder="Ví dụ: HMAC-SHA256(serverSeed, clientSeed:nonce), cách lấy byte và quy đổi thành 3 mặt xúc xắc..."></textarea>
-<button onclick="verifyCommit()">Kiểm tra cam kết SHA-256</button><div id="verifyResult" class="result muted">Chưa thực hiện kiểm tra.</div>
-</div>
-<div class="panel wide"><h2>Quy tắc đọc kết quả</h2><div class="stats"><div class="stat"><b class="x">X</b><small>3–10 điểm · Xỉu</small></div><div class="stat"><b class="t">T</b><small>11–18 điểm · Tài</small></div></div><p class="muted" style="font-size:13px;margin-bottom:0">Nếu hệ thống chỉ đưa hash trước ván mà không công khai seed/thuật toán phù hợp, không thể suy ngược kết quả tương lai từ hash. Thống kê lịch sử cũng không chứng minh ván kế tiếp sẽ theo bên đang ít xuất hiện.</p></div>
-</section><footer>DICE LAB · Phân tích thống kê, không bảo đảm dự đoán hoặc thắng cược.</footer></main>
+
+body{background:#080d18}
+.minimal{max-width:560px;margin:0 auto;padding:18px 14px 35px}
+.entry{margin:8px 0 16px}
+#quickString{min-height:130px;font-size:15px}
+.row{display:flex;gap:9px}
+.row button{flex:1}
+.signal{min-height:105px;margin:14px 0;background:#09111f;border:1px solid var(--line);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:14px;font-size:24px;font-weight:900}
+.lamp{width:19px;height:19px;flex:0 0 19px;border-radius:50%;background:#596579}
+.lamp.onx{background:var(--cyan);box-shadow:0 0 9px var(--cyan),0 0 22px var(--cyan);animation:blink 0.8s infinite}
+.lamp.ont{background:var(--gold);box-shadow:0 0 9px var(--gold),0 0 22px var(--gold);animation:blink 0.8s infinite}
+@keyframes blink{50%{opacity:.25;filter:brightness(.6)}}
+.check{margin-top:18px}
+.check>.row{margin-top:4px}
+button{min-height:46px}
+.result{line-height:1.65}
+@media(max-width:420px){.signal{font-size:20px}.minimal{padding:12px}}
+</style></head><body><main class="minimal">
+  <div class="entry">
+    <textarea id="quickString" placeholder="Dán chuỗi game vào đây..." aria-label="Chuỗi game"></textarea>
+    <div class="row">
+      <button class="secondary" onclick="pasteString()">DÁN CHUỖI</button>
+      <button onclick="inspectString()">PHÂN TÍCH</button>
+    </div>
+  </div>
+  <div class="signal" aria-live="polite">
+    <span id="lamp" class="lamp"></span>
+    <span id="signalText">CHỜ CHUỖI</span>
+  </div>
+  <div id="quickResult" class="result muted">Kết quả phân tích sẽ hiện ở đây.</div>
+  <div class="check">
+    <button onclick="savePrediction()">LƯU DỰ ĐOÁN</button>
+    <div class="row">
+      <button class="secondary" onclick="recordOutcome('X')">CHECK: XỈU</button>
+      <button class="secondary" onclick="recordOutcome('T')">CHECK: TÀI</button>
+    </div>
+    <div id="accuracy" class="result muted">Chưa có dữ liệu kiểm chứng.</div>
+    <div id="pending" class="muted"></div>
+  </div>
+</main>
 <script>
 const $=id=>document.getElementById(id);
 function classify(n){return n<=10?'X':'T'}
@@ -64,6 +73,17 @@ function analyze(){
  $('lamp').className='lamp';$('signalText').textContent='KHÔNG PHÁT TÍN HIỆU';$('signalDesc').textContent='Lịch sử không đủ cơ sở để kết luận ván tiếp theo là Tài hay Xỉu.';
 }
 function clearHistory(){$('history').value='';$('histResult').textContent='Chưa có dữ liệu lịch sử.';$('chips').innerHTML='';$('lamp').className='lamp';$('signalText').textContent='CHƯA ĐỦ DỮ LIỆU';$('signalDesc').textContent='Công cụ chưa đưa ra tín hiệu T/X cho ván kế tiếp.'}
+async function pasteString(){
+ try{
+  const value=await navigator.clipboard.readText();
+  if(!value){$('quickResult').textContent='Clipboard đang trống.';return}
+  $('quickString').value=value;
+  inspectString();
+ }catch(e){
+  $('quickResult').textContent='Không thể tự đọc clipboard trên trình duyệt này. Chạm giữ ô nhập rồi chọn Dán.';
+  $('quickString').focus();
+ }
+}
 function inspectString(){
  const raw=$('quickString').value.trim();
  if(!raw){$('quickResult').textContent='Dán nguyên chuỗi game vào trước đã.';return}
@@ -72,14 +92,22 @@ function inspectString(){
  if(chars.length<5){$('quickResult').innerHTML='<span class="bad">Chuỗi có ít hơn 5 ký tự chữ/số, chưa thể soi theo quy tắc này.</span>';return}
  const tail=chars.slice(-5).join('');
  const letters=(tail.match(/[a-z]/gi)||[]).length;
- let side='CHƯA KẾT LUẬN',cls='muted',reason='Có đúng 2 chữ cái trong 5 ký tự cuối; quy tắc chưa xác định trường hợp này.';
- if(letters>=3){side='XỈU (X)';cls='x';reason='Có '+letters+'/5 ký tự là chữ cái.'}
- else if(letters<=1){side='TÀI (T)';cls='t';reason='Có '+letters+'/5 ký tự là chữ cái.'}
- const html=`<div style="font-size:13px;color:#9fb0c9">5 ký tự chữ/số cuối được lấy tự động</div><div style="font-size:24px;font-weight:900;letter-spacing:3px">${tail}</div><div>Số chữ cái: <b>${letters}/5</b> · Số chữ số: <b>${5-letters}/5</b></div><div style="font-size:25px;font-weight:900;margin:12px 0" class="${cls}">${side}</div><b>Phân tích theo quy tắc:</b> ${reason}<br><b>Phần trăm dự đoán:</b> ${side==='CHƯA KẾT LUẬN'?'Chưa có tín hiệu':'Chưa đủ dữ liệu kiểm chứng để đưa ra % đáng tin'}<br><b>Tỷ lệ đúng đã đo:</b> Xem mục kiểm chứng bên dưới; không lấy số chữ cái làm xác suất.<hr style="border-color:#263650"><span class="muted">Phân tích tự động hiện chỉ kiểm tra quy tắc đếm ký tự. Không có mô hình AI trực tuyến trong file này và không thể khẳng định tín hiệu đúng ván kế tiếp.</span>`;
+ const digits=(tail.match(/[0-9]/g)||[]).length;
+ // Hai cách đọc cùng 5 ký tự cuối: đếm chữ và so sánh chữ với số.
+ const rule1=letters>=3?'X':letters<=1?'T':'?';
+ const rule2=letters>digits?'X':digits>letters?'T':'?';
+ let side='CHƯA KẾT LUẬN',cls='muted',reason='Hai cách đọc chưa tạo được tín hiệu rõ ràng.';
+ if(rule1===rule2 && rule1!=='?'){
+   side=rule1==='X'?'XỈU (X)':'TÀI (T)';cls=rule1==='X'?'x':'t';
+   reason='Hai cách đọc cùng thống nhất: '+(rule1==='X'?'chữ nhiều hơn → Xỉu':'số nhiều hơn → Tài')+'.';
+ } else if(rule1!=='?' && rule2!=='?' && rule1!==rule2){
+   reason='Hai cách đọc đang mâu thuẫn; không đưa tín hiệu để tránh đoán bừa.';
+ }
+ const html=`<div style="font-size:13px;color:#9fb0c9">5 ký tự chữ/số cuối được lấy tự động</div><div style="font-size:24px;font-weight:900;letter-spacing:3px">${tail}</div><div>Số chữ cái: <b>${letters}</b> · Số chữ số: <b>${digits}</b></div><div style="font-size:25px;font-weight:900;margin:12px 0" class="${cls}">${side}</div><b>Cách 1 – Đếm chữ:</b> ${letters>=3?'Xỉu':letters<=1?'Tài':'Chưa kết luận'}<br><b>Cách 2 – So chữ với số:</b> ${letters>digits?'Chữ nhiều hơn → Xỉu':digits>letters?'Số nhiều hơn → Tài':'Bằng nhau → Chưa kết luận'}<br><b>Đối chiếu:</b> ${reason}<br><b>Độ chính xác thực đo:</b> Chưa xác định nếu chưa có ván được kiểm chứng.<hr style="border-color:#263650"><span class="muted">Hiện chưa đọc được kết quả trực tiếp từ website game nên công cụ dùng phân tích chuỗi làm phương án dự phòng. Đây là tín hiệu theo quy tắc, không phải xác suất thắng đã được chứng minh.</span>`;
  $('quickResult').innerHTML=html;
  $('lamp').className='lamp '+(letters>=3?'onx':letters<=1?'ont':'');
  $('signalText').textContent=side;
- $('signalDesc').textContent='Đèn hiển thị kết quả theo quy tắc đếm 5 ký tự cuối; chưa phải xác nhận dự đoán.';
+ 
 }
 function clearQuick(){$('quickString').value='';$('quickResult').textContent='Chưa có chuỗi để phân tích.';$('lamp').className='lamp';$('signalText').textContent='CHƯA ĐỦ DỮ LIỆU';$('signalDesc').textContent='Công cụ chưa đưa ra tín hiệu T/X cho ván kế tiếp.'}
 
@@ -90,7 +118,7 @@ function savePrediction(){
  const raw=$('quickString').value.trim(), chars=raw.match(/[a-z0-9]/gi)||[];
  if(chars.length<5){alert('Dán chuỗi hợp lệ và phân tích trước.');return}
  const tail=chars.slice(-5).join(''),letters=(tail.match(/[a-z]/gi)||[]).length;
- const side=letters>=3?'X':letters<=1?'T':null;
+ const digits=(tail.match(/[0-9]/g)||[]).length;const r1=letters>=3?'X':letters<=1?'T':null;const r2=letters>digits?'X':digits>letters?'T':null;const side=(r1&&r2&&r1===r2)?r1:null;
  if(!side){alert('Quy tắc hiện chưa kết luận khi có đúng 2 chữ cái. Không lưu dự đoán.');return}
  const a=getPredictions();a.push({tail,side,outcome:null,created:new Date().toISOString()});setPredictions(a);
  $('pending').textContent='Đã lưu tín hiệu '+(side==='X'?'XỈU':'TÀI')+' từ '+tail+'. Sau ván hãy chọn kết quả thật.';
